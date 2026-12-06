@@ -169,6 +169,7 @@ public class QuotaWidgetProvider extends AppWidgetProvider {
             }
         }
 
+        // 四张卡各自独立，中间留缝（模板里的 paddingStart/End 负责左右留白）
         int shown = Math.min(cards.length(), MAX_CARDS);
         for (int i = 0; i < shown; i++) {
             JSONObject card = cards.optJSONObject(i);
@@ -220,9 +221,9 @@ public class QuotaWidgetProvider extends AppWidgetProvider {
             rv.setInt(R.id.watermark, "setAlpha", (int) (0.11f * 255));
         } catch (Exception ignored) {}
 
-        // 背景（RemoteViews 不能直接 setBackgroundDrawable，用 setInt 调 setBackgroundResource
-        // 对动态渐变无效，所以改由 setColorFilter 无法实现 → 用预置 drawable 组合）
-        rv.setInt(R.id.cardRoot, "setBackgroundColor", th.bgBottom);
+        // 背景：用预置的圆角渐变 drawable。
+        // （setBackgroundColor 会吃掉圆角，setBackgroundDrawable 在 RemoteViews 里不存在）
+        rv.setInt(R.id.cardRoot, "setBackgroundResource", th.drawableId());
 
         if (p == null) {
             rv.setViewVisibility(R.id.row1, View.GONE);

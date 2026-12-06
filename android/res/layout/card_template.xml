@@ -11,7 +11,7 @@
     android:id="@+id/cardRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="7dp"
+    android:layout_marginBottom="6dp"
     android:paddingStart="13dp"
     android:paddingEnd="13dp"
     android:paddingTop="10dp"
