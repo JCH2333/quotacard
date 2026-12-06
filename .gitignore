@@ -25,3 +25,5 @@ venv/
 # 系统垃圾
 .DS_Store
 Thumbs.db
+# 历史诊断产物（本地留存，不入库）
+_archive/
