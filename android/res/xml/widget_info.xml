@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  尺寸说明：
+    每张卡 2 行约 78dp，1 行约 58dp。
+    四张卡（GPT 1 行 + 其余 3 张 2 行）约 310dp。
+    这里给到 340dp，留出脚注和边距。
+-->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp"
-    android:minHeight="180dp"
+    android:minHeight="340dp"
     android:targetCellWidth="4"
-    android:targetCellHeight="5"
+    android:targetCellHeight="7"
     android:maxResizeWidth="600dp"
-    android:maxResizeHeight="900dp"
+    android:maxResizeHeight="1200dp"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_main"
     android:previewLayout="@layout/widget_main"

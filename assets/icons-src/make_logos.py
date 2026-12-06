@@ -174,7 +174,7 @@ def render(subsets, vp, size, color, rotations=None):
     return rgba.resize((size,size), Image.LANCZOS)
 
 
-OUT = r'F:\android-build\out_logos'
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out_logos')
 os.makedirs(OUT, exist_ok=True)
 
 # ── GPT：Wikipedia ChatGPT logo，1 条 path 六个 60° 旋转 ──
@@ -206,9 +206,9 @@ VARIANTS = {
   'deepseek': ([(deepseek, 0, None)], VP_24),
 }
 COLORS = {
-  'dark':  (24, 26, 32, 255),
-  'white': (255, 255, 255, 255),
-  'claude':(217, 119, 87, 255),
+  'dark':  (24, 26, 32, 255),      # 深色墨：画在浅底上
+  'white': (255, 255, 255, 255),   # 白色：画在深底/彩色底上
+  'claude':(217, 119, 87, 255),    # Anthropic 橙
 }
 
 for name, (subs, vp) in VARIANTS.items():
@@ -216,6 +216,24 @@ for name, (subs, vp) in VARIANTS.items():
         img = render(subs, vp, 384, color)
         img.save(os.path.join(OUT, '%s_%s.png' % (name, cname)))
     print('%-9s -> %s' % (name, ', '.join(COLORS)))
+
+# ── 通用图标：抽象额度条，用于没有品牌的订阅 ──
+def make_generic(color, path):
+    S = 384
+    im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    m = S * 0.14
+    d.ellipse([m, m, S - m, S - m], outline=color, width=int(S * 0.075))
+    bw = int(S * 0.10)
+    for i, h in enumerate([0.30, 0.46, 0.62]):
+        x = S * 0.32 + i * S * 0.135
+        top = S * 0.5 - S * h / 2
+        d.rounded_rectangle([x, top, x + bw, S * 0.5 + S * h / 2], radius=bw // 2, fill=color)
+    im.save(path)
+
+make_generic((24, 26, 32, 255), os.path.join(OUT, 'generic.png'))
+make_generic((255, 255, 255, 255), os.path.join(OUT, 'generic_w.png'))
+print('generic -> dark, white')
 
 # 预览：深色与浅色各一排
 names = ['gpt','claude','gemini','deepseek']

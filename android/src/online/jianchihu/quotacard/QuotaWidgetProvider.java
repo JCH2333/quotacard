@@ -32,6 +32,8 @@ public class QuotaWidgetProvider extends AppWidgetProvider {
     private static final String TAG = "QuotaCard";
     private static final int MAX_CARDS = 8;
     private static final long DEFAULT_INTERVAL = 5 * 60 * 1000L;
+    /** 水印 logo 的透明度（0-255）。约 11%，够看出形状又不抢文字。 */
+    private static final int WATERMARK_ALPHA = 28;
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
@@ -170,6 +172,10 @@ public class QuotaWidgetProvider extends AppWidgetProvider {
         }
 
         // 四张卡各自独立，中间留缝（模板里的 paddingStart/End 负责左右留白）
+        // RemoteViews.addView 是往同一个 ViewGroup 里累积的。
+        // 不清空的话，每次刷新都会在末尾再追加一遍，表现为"重复的 GPT"。
+        root.removeAllViews(R.id.cardHost);
+
         int shown = Math.min(cards.length(), MAX_CARDS);
         for (int i = 0; i < shown; i++) {
             JSONObject card = cards.optJSONObject(i);
@@ -199,31 +205,24 @@ public class QuotaWidgetProvider extends AppWidgetProvider {
     /** 一张卡。 */
     private static RemoteViews buildCard(Context ctx, JSONObject card, JSONObject p,
                                          long drift, long now) {
-        RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.card_template);
-
         String title = card.optString("title", card.optString("id", "?"));
         Theme th = Theme.of(card.optString("theme", "mono"));
-        rv.setTextViewText(R.id.title, title);
-        rv.setTextColor(R.id.title, th.title);
-        rv.setTextColor(R.id.note, th.dim);
-        rv.setTextColor(R.id.label1, th.sub);
-        rv.setTextColor(R.id.reset1, th.dim);
-        rv.setTextColor(R.id.pct1, th.title);
-        rv.setTextColor(R.id.label2, th.sub);
-        rv.setTextColor(R.id.reset2, th.dim);
-        rv.setTextColor(R.id.pct2, th.title);
-        rv.setTextColor(R.id.errorText, th.sub);
 
-        int logoId = Logo.resolve(ctx, card.optString("logo", ""), th.isDarkText());
+        // 每套主题一份布局：背景、文字色、进度条样式都在 layout 里静态定好。
+        // RemoteViews 不能动态换 drawable / ColorStateList，只能在 inflate 时选对 layout。
+        int layout = ctx.getResources().getIdentifier(
+                "card_" + th.name, "layout", ctx.getPackageName());
+        if (layout == 0) layout = R.layout.card_mono;
+        RemoteViews rv = new RemoteViews(ctx.getPackageName(), layout);
+
+        rv.setTextViewText(R.id.title, title);
+
+        int logoId = Logo.resolve(ctx, card.optString("logo", ""), th.isLightBackground());
         rv.setImageViewResource(R.id.logo, logoId);
         rv.setImageViewResource(R.id.watermark, logoId);
-        try {
-            rv.setInt(R.id.watermark, "setAlpha", (int) (0.11f * 255));
-        } catch (Exception ignored) {}
 
         // 背景：用预置的圆角渐变 drawable。
         // （setBackgroundColor 会吃掉圆角，setBackgroundDrawable 在 RemoteViews 里不存在）
-        rv.setInt(R.id.cardRoot, "setBackgroundResource", th.drawableId());
 
         if (p == null) {
             rv.setViewVisibility(R.id.row1, View.GONE);
@@ -237,14 +236,8 @@ public class QuotaWidgetProvider extends AppWidgetProvider {
         boolean ok = p.optBoolean("ok", true);
         JSONArray ws = p.optJSONArray("windows");
 
-        // 右上角：数据过旧才提示
-        long cap = p.optLong("captured_at", 0L);
-        String note = "";
-        if (cap > 0) {
-            long ageMin = Math.max(0, now - cap * 1000L) / 60000L;
-            if (ageMin >= 180) note = ageMin < 1440 ? (ageMin / 60) + " 小时前" : (ageMin / 1440) + " 天前";
-        }
-        rv.setTextViewText(R.id.note, note);
+        // 右上角留空：各家数据源刷新节奏不同，显示"几小时前"只会让人以为坏了
+        rv.setTextViewText(R.id.note, "");
 
         if (!ok || ws == null || ws.length() == 0) {
             rv.setViewVisibility(R.id.row1, View.GONE);
@@ -317,6 +310,8 @@ public class QuotaWidgetProvider extends AppWidgetProvider {
             rv.setProgressBar(barId, 100, p, false);
         }
 
+
+
         long resetSec = w.optLong("resets_at", 0L);
         if (resetSec <= 0) {
             rv.setTextViewText(resetId, "");
@@ -332,7 +327,7 @@ public class QuotaWidgetProvider extends AppWidgetProvider {
     private static String label(String s, boolean single) {
         if (s == null) return "";
         if (s.contains("5")) return "5 小时限额";
-        if (s.contains("7")) return single ? "每周限额 · 所有模型" : "每周 · 所有模型";
+        if (s.contains("7")) return single ? "每周限额" : "每周";
         return s;
     }
 

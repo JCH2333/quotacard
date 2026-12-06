@@ -3,8 +3,9 @@ import os, sys, shutil
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 from PIL import Image
 
-SRC = r'F:\android-build\out_logos'
-DST = r'F:\我的世界动画\AI项目\DSH插件\quotacard\android\res'
+SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out_logos')
+DST = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__)))), 'android', 'res')
 DENS = {'mdpi':1, 'hdpi':1.5, 'xhdpi':2, 'xxhdpi':3, 'xxxhdpi':4}
 BASE = 96
 
@@ -13,7 +14,8 @@ MAP = {
     'logo_gpt_w':       'gpt_white.png',
     'logo_claude':      'claude_claude.png',
     'logo_claude_w':    'claude_white.png',
-    'logo_gemini':      'gemini_white.png',
+    'logo_gemini':      'gemini_white.png',    # 深底用
+    'logo_gemini_dark': 'gemini_dark.png',     # 浅底用
     'logo_gemini_w':    'gemini_white.png',
     'logo_deepseek':    'deepseek_dark.png',
     'logo_deepseek_w':  'deepseek_white.png',

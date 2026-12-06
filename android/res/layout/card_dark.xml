@@ -1,32 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  单张卡片模板
-  ─────────────────────────────────────────────────────────
-  运行时由 Provider 用 RemoteViews.addView() 逐张加入 cardHost。
-  背景 / 文字色 / logo 都由 config 里的 theme + logo 决定，
-  所以这里所有颜色都用中性占位，被代码覆盖。
--->
+<!-- 主题 dark 的单卡布局。所有颜色静态写死，运行时只填文字和进度值。 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/cardRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="6dp"
+    android:background="@drawable/card_dark"
     android:paddingStart="13dp"
     android:paddingEnd="13dp"
     android:paddingTop="10dp"
     android:paddingBottom="10dp">
 
-    <!-- 水印 logo：大、淡化、靠左 -->
     <ImageView
         android:id="@+id/watermark"
-        android:layout_width="82dp"
-        android:layout_height="82dp"
+        android:layout_width="86dp"
+        android:layout_height="86dp"
         android:layout_gravity="start|bottom"
-        android:layout_marginStart="2dp"
-        android:layout_marginBottom="-14dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginBottom="4dp"
         android:scaleType="fitCenter"
-        android:alpha="0.10"
+        android:alpha="0.13"
         android:contentDescription="@null"
         tools:ignore="ContentDescription" />
 
@@ -35,7 +28,6 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- 头部 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -60,6 +52,7 @@
                 android:ellipsize="end"
                 android:textSize="13sp"
                 android:textStyle="bold"
+                android:textColor="#FFEDF1F7"
                 tools:ignore="SpUsage" />
 
             <TextView
@@ -68,10 +61,10 @@
                 android:layout_height="wrap_content"
                 android:singleLine="true"
                 android:textSize="8.5sp"
+                android:textColor="#66EDF1F7"
                 tools:ignore="SpUsage" />
         </LinearLayout>
 
-        <!-- 窗口行 1 -->
         <LinearLayout
             android:id="@+id/row1"
             android:layout_width="match_parent"
@@ -93,6 +86,7 @@
                     android:singleLine="true"
                     android:ellipsize="end"
                     android:textSize="10sp"
+                    android:textColor="#99EDF1F7"
                     tools:ignore="SpUsage" />
 
                 <TextView
@@ -102,6 +96,7 @@
                     android:singleLine="true"
                     android:textSize="8.5sp"
                     android:layout_marginEnd="7dp"
+                    android:textColor="#66EDF1F7"
                     tools:ignore="SpUsage" />
 
                 <TextView
@@ -111,6 +106,7 @@
                     android:singleLine="true"
                     android:textSize="11sp"
                     android:textStyle="bold"
+                    android:textColor="#FFEDF1F7"
                     tools:ignore="SpUsage" />
             </LinearLayout>
 
@@ -121,10 +117,10 @@
                 android:layout_height="4.5dp"
                 android:layout_marginTop="3dp"
                 android:max="100"
-                android:progress="0" />
+                android:progress="0"
+                android:progressDrawable="@drawable/bar_dark" />
         </LinearLayout>
 
-        <!-- 窗口行 2 -->
         <LinearLayout
             android:id="@+id/row2"
             android:layout_width="match_parent"
@@ -146,6 +142,7 @@
                     android:singleLine="true"
                     android:ellipsize="end"
                     android:textSize="10sp"
+                    android:textColor="#99EDF1F7"
                     tools:ignore="SpUsage" />
 
                 <TextView
@@ -155,6 +152,7 @@
                     android:singleLine="true"
                     android:textSize="8.5sp"
                     android:layout_marginEnd="7dp"
+                    android:textColor="#66EDF1F7"
                     tools:ignore="SpUsage" />
 
                 <TextView
@@ -164,6 +162,7 @@
                     android:singleLine="true"
                     android:textSize="11sp"
                     android:textStyle="bold"
+                    android:textColor="#FFEDF1F7"
                     tools:ignore="SpUsage" />
             </LinearLayout>
 
@@ -174,7 +173,8 @@
                 android:layout_height="4.5dp"
                 android:layout_marginTop="3dp"
                 android:max="100"
-                android:progress="0" />
+                android:progress="0"
+                android:progressDrawable="@drawable/bar_dark" />
         </LinearLayout>
 
         <TextView
@@ -184,6 +184,7 @@
             android:visibility="gone"
             android:textSize="9.5sp"
             android:paddingTop="5dp"
+            android:textColor="#99EDF1F7"
             tools:ignore="SpUsage" />
     </LinearLayout>
 </FrameLayout>

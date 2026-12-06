@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 深蓝主题：DeepSeek 标志色系。深底配白字，logo 用白色版。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:type="linear"
+        android:angle="270"
+        android:startColor="#F04D6BFE"
+        android:endColor="#F0202C7A" />
+    <corners android:radius="18dp" />
+</shape>

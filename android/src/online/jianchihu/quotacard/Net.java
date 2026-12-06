@@ -16,7 +16,12 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 
-/** 一次 GET 拉取快照。无重试、无长连接、拉完即退。 */
+/**
+ * 一次 GET 拉取快照。无重试、无长连接、拉完即退。
+ *
+ * 如果手机上开着代理导致连不上，那是代理规则的问题 ——
+ * 把 server.url 的域名加进代理的直连列表即可（见 docs/TROUBLESHOOT.md）。
+ */
 public final class Net {
     private static final String TAG = "QuotaCard";
 
@@ -76,6 +81,7 @@ public final class Net {
                     c.setRequestProperty("Accept", "application/json");
                     c.setRequestProperty("User-Agent", "QuotaCard/1.0");
                     int code = c.getResponseCode();
+                    Log.i(TAG, "HTTP " + code);
                     if (code == 200) {
                         json = read(c.getInputStream());
                         JSONObject o = new JSONObject(json);
@@ -88,7 +94,7 @@ public final class Net {
                 } catch (Exception e) {
                     err = e.getClass().getSimpleName()
                             + (e.getMessage() == null ? "" : ": " + e.getMessage());
-                    Log.e(TAG, "fetch failed", e);
+                    Log.e(TAG, "fetch failed: " + err);
                 } finally {
                     if (c != null) try { c.disconnect(); } catch (Exception ignored) {}
                 }

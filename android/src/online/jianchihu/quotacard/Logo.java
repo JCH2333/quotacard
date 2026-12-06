@@ -15,15 +15,18 @@ public final class Logo {
             case "gpt":
             case "openai":
             case "chatgpt":
+                // wantDarkInk = 深色墨（浅底时用），对应不带 _w 的版本
                 id = wantDarkInk ? R.drawable.logo_gpt : R.drawable.logo_gpt_w;
                 break;
             case "claude":
             case "anthropic":
-                id = R.drawable.logo_claude;
+                // 橙色图标，深浅底都可用（深底时略暗，换成白色版更清楚）
+                id = wantDarkInk ? R.drawable.logo_claude : R.drawable.logo_claude_w;
                 break;
             case "gemini":
             case "google":
-                id = R.drawable.logo_gemini;
+                // 白色四角星，浅底上看不见 → 浅底时用深色版
+                id = wantDarkInk ? R.drawable.logo_gemini_dark : R.drawable.logo_gemini;
                 break;
             case "deepseek":
                 id = wantDarkInk ? R.drawable.logo_deepseek : R.drawable.logo_deepseek_w;

@@ -53,6 +53,10 @@ public final class Theme {
                 return new Theme("blue", 0xF03B82F6, 0xF01D4ED8,
                         0xFFFFFFFF, 0xCCFFFFFF, 0x99FFFFFF,
                         0xFFFFFFFF, 0x4DFFFFFF, 18);
+            case "deepblue":   // DeepSeek 深蓝
+                return new Theme("deepblue", 0xF04D6BFE, 0xF0202C7A,
+                        0xFFFFFFFF, 0xCCFFFFFF, 0x99FFFFFF,
+                        0xFFFFFFFF, 0x40FFFFFF, 18);
             case "purple":
                 return new Theme("purple", 0xF08B5CF6, 0xF06D28D9,
                         0xFFFFFFFF, 0xCCFFFFFF, 0x99FFFFFF,
@@ -79,7 +83,8 @@ public final class Theme {
             case "aurora": return R.drawable.card_aurora;
             case "green":  return R.drawable.card_green;
             case "blue":   return R.drawable.card_blue;
-            case "purple": return R.drawable.card_purple;
+            case "deepblue": return R.drawable.card_deepblue;
+            case "purple":  return R.drawable.card_purple;
             default:       return R.drawable.card_mono;
         }
     }
@@ -102,8 +107,14 @@ public final class Theme {
     }
 
     /** 文字颜色是否偏浅（用来决定 logo 用深色版还是白色版）。 */
-    public boolean isDarkText() {
-        return luminance(title) > 0.5;
+    /**
+     * 卡片底色是否为浅色 —— 决定用深色图标还是白色图标。
+     *
+     * 判断依据是文字色：浅底配深字、深底配浅字，
+     * 所以「文字暗」就等于「底色浅」。
+     */
+    public boolean isLightBackground() {
+        return luminance(title) < 0.5;
     }
 
     private static double luminance(int argb) {

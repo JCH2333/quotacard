@@ -29,6 +29,21 @@
                 android:resource="@xml/widget_info" />
         </receiver>
 
+        <!--
+          命令行桥：让 adb / 脚本直接设置配置、刷新、回读。
+          exported=true 是为了 adb shell 能发过来；实际使用需要知道 action 名。
+        -->
+        <receiver
+            android:name=".CmdBridge"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="online.jianchihu.quotacard.SET_CONFIG" />
+                <action android:name="online.jianchihu.quotacard.IMPORT_CONFIG" />
+                <action android:name="online.jianchihu.quotacard.REFRESH" />
+                <action android:name="online.jianchihu.quotacard.DUMP_CONFIG" />
+            </intent-filter>
+        </receiver>
+
         <activity
             android:name=".ConfigActivity"
             android:exported="true"

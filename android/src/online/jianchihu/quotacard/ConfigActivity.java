@@ -37,6 +37,7 @@ public class ConfigActivity extends Activity {
         Button btnApply = findViewById(R.id.btnApply);
         Button btnTest = findViewById(R.id.btnTest);
         Button btnReset = findViewById(R.id.btnReset);
+        Button btnImport = findViewById(R.id.btnImport);
 
         edConfig.setText(Prefs.config(this));
         edConfig.addTextChangedListener(new TextWatcher() {
@@ -77,7 +78,55 @@ public class ConfigActivity extends Activity {
             }
         });
 
+        // 从外部文件导入配置，方便用 adb push 或文件管理器传
+        btnImport.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                importFromFile();
+            }
+        });
+
         refreshPreview();
+    }
+
+    /**
+     * 从文件导入。按顺序找几个常见位置：
+     *   /sdcard/Download/quotacard-config.json
+     *   /sdcard/quotacard-config.json
+     *   应用外部目录 /Android/data/<pkg>/files/config.json
+     */
+    private void importFromFile() {
+        String[] paths = {
+                "/sdcard/Download/quotacard-config.json",
+                "/sdcard/quotacard-config.json",
+                getExternalFilesDir(null) != null
+                        ? getExternalFilesDir(null).getAbsolutePath() + "/config.json" : null,
+        };
+        for (String p : paths) {
+            if (p == null) continue;
+            java.io.File f = new java.io.File(p);
+            if (!f.isFile()) continue;
+            try {
+                StringBuilder sb = new StringBuilder();
+                java.io.BufferedReader r = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(new java.io.FileInputStream(f), "UTF-8"));
+                String line;
+                while ((line = r.readLine()) != null) sb.append(line).append('\n');
+                r.close();
+                String txt = sb.toString().trim();
+                new JSONObject(txt);          // 校验
+                Prefs.saveConfig(this, txt);
+                Prefs.clearError(this);
+                edConfig.setText(txt);
+                tvStatus.setText("已从 " + p + " 导入");
+                refreshPreview();
+                QuotaWidgetProvider.refresh(this);
+                return;
+            } catch (Exception e) {
+                tvStatus.setText("导入失败（" + p + "）：" + e.getMessage());
+                return;
+            }
+        }
+        tvStatus.setText("没找到配置文件。请把 config.json 放到\n/sdcard/Download/quotacard-config.json");
     }
 
     @Override
