@@ -87,17 +87,25 @@ Claude
 
 | 名字 | 背景 | 文字 | 适合 |
 |---|---|---|---|
-| `light` | 浅色半透明 | 深 | ChatGPT、浅色品牌 |
-| `dark` | 深色半透明 | 浅 | 通用 |
+| `light` | 浅色半透明 `#F5FFFFFF` | 近黑 `#14161A` | ChatGPT、浅色品牌 |
+| `dark` | 深色半透明 | 浅 `#EDF1F7` | 通用 |
 | `claude` | 黑底暖褐 | 橙 `#D97757` | Anthropic |
 | `aurora` | 蓝紫粉渐变 | 白 | Gemini |
-| `green` | 绿渐变 | 深绿 | 自定义/国产服务 |
+| `deepblue` | 深蓝 `#4D6BFE`→`#202C7A` | 白 | DeepSeek 系、深色品牌 |
+| `green` | 绿渐变 | 深绿 `#0B2E1E` | 自定义/国产服务 |
 | `blue` | 蓝渐变 | 白 | 通用 |
 | `purple` | 紫渐变 | 白 | 通用 |
 | `mono` | 中性灰玻璃 | 浅 | 不想太花 |
 
-主题代码在 `android/src/online/jianchihu/quotacard/Theme.java`，
-加一个主题就是加一个 `case`。
+### 加一套主题要改三处
+
+因为 RemoteViews 不支持运行时换 drawable / tint，颜色必须静态写死在布局里：
+
+1. `res/layout/card_<名字>.xml` — 单卡布局（背景、文字色、进度条引用）
+2. `res/drawable/bar_<名字>.xml` — 进度条配色
+3. `Theme.java` 里加一个 `case`（用于选 layout 和判断深浅底）
+
+logo 会自动跟着走：浅底选深色墨、深底选白色版。
 
 ---
 

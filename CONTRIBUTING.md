@@ -13,8 +13,23 @@
 
 ## 加一个主题
 
-`android/src/online/jianchihu/quotacard/Theme.java` 里加一个 `case`。
-注意背景要用半透明（alpha < 255），否则桌面壁纸透不出来。
+改三处：`res/layout/card_<名字>.xml`、`res/drawable/bar_<名字>.xml`、
+`Theme.java` 里一个 `case`。
+
+**为什么不能只改 Theme.java**：RemoteViews 的限制比普通 View 严得多，
+下面这些全都不可用（踩过的坑）：
+
+| 想做的事 | 结果 |
+|---|---|
+| `setBackgroundColor` | 圆角被吃掉，变成直角方块 |
+| `setBackgroundDrawable` | RemoteViews 里没这个方法 |
+| `setProgressDrawable(int)` | 参数类型对不上，抛 ActionException |
+| `setProgressTintList` | 只收 int，传不了 ColorStateList |
+| `setAlpha` / `setImageAlpha` | 反射找不到方法 |
+
+所以样式只能静态写在布局里，运行时只填文字和进度值。
+
+背景要用半透明（alpha < 255），否则桌面壁纸透不出来。
 
 ## 加一个 logo
 

@@ -17,12 +17,15 @@ ChatGPT、Claude、Gemini 都有 5 小时滚动窗口和每周额度。
 QuotaCard 把它们收进桌面一张卡：
 
 ```
-Claude                              37 分钟前
-5 小时限额          11:30 · 1h28m      52%
+Claude
+5 小时限额         16:30 · 3h58m        5%
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-每周 · 所有模型     周三 23:00 · 3d13h   47%
+每周               周三 23:00 · 3d10h   49%
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
+
+四张卡各一个配色：GPT 白底、Claude 黑底橙字、Gemini 彩色渐变、
+DeepSeek 系深蓝。logo 垫在文字下方做成水印。
 
 - **重置时刻**和**还剩多久**同时给出，不用自己算
 - 电脑关机后倒计时照走（基于绝对时间戳），额度百分比不再增长
@@ -160,16 +163,21 @@ Linux / macOS 用 cron：
 
 ## 内置主题
 
-| `theme` | 观感 |
-|---|---|
-| `light` | 浅色毛玻璃 + 深字 |
-| `dark` | 深色玻璃 + 浅字 |
-| `claude` | 黑底暖褐 + 橙字 |
-| `aurora` | 蓝紫粉渐变 + 白字 |
-| `green` `blue` `purple` | 单色渐变 |
-| `mono` | 中性灰玻璃 |
+| `theme` | 观感 | 适合 |
+|---|---|---|
+| `light` | 浅色毛玻璃 + 深字 | ChatGPT、浅色品牌 |
+| `dark` | 深色玻璃 + 浅字 | 通用 |
+| `claude` | 黑底暖褐 + 橙字 `#D97757` | Anthropic |
+| `aurora` | 蓝紫粉渐变 + 白字 | Gemini |
+| `deepblue` | 深蓝渐变 `#4D6BFE→#202C7A` + 白字 | DeepSeek 系 |
+| `green` `blue` `purple` | 单色渐变 | 通用 |
+| `mono` | 中性灰玻璃 | 不想太花 |
 
 主题都是半透明的，桌面壁纸会透出来。
+
+**每套主题对应一份 `card_<theme>.xml` 布局 + `bar_<theme>.xml` 进度条。**
+颜色全部静态写在布局里——因为 RemoteViews 不支持运行时换 drawable 或 tint
+（详见 [CONTRIBUTING.md](CONTRIBUTING.md)）。加一套主题 = 加两个 XML + 一个 `case`。
 
 ---
 
@@ -194,7 +202,30 @@ Linux / macOS 用 cron：
 
 详见 [docs/SELF-CARE.md](docs/SELF-CARE.md)。
 
-不需要电脑，不需要命令行。
+面板解决不了的（比如手机开着代理导致连不上），看
+[docs/TROUBLESHOOT.md](docs/TROUBLESHOOT.md)。
+
+---
+
+## 命令行（可选）
+
+不想用手机点，也可以用 `cli/quotacard.py` 一条命令管两边：
+
+```bash
+python cli/quotacard.py status      # 两边状态一览
+python cli/quotacard.py collect     # 电脑采集并上报
+python cli/quotacard.py push        # 配置推到手机
+python cli/quotacard.py refresh     # 让手机立刻刷新
+python cli/quotacard.py dump        # 读回手机配置 + 快照
+python cli/quotacard.py shots       # 手机截图
+python cli/quotacard.py install     # 装/更新 APK
+```
+
+需要 adb 在 PATH 里（或设 `ADB=/path/to/adb`）。
+
+底层是 App 里的 `CmdBridge` 广播接收器，支持 `SET_CONFIG` / `IMPORT_CONFIG` /
+`REFRESH` / `DUMP_CONFIG` 四个动作。配置走应用私有目录（push 过去不需要存储权限），
+dump 写文件后拉取（避开 logcat 长度截断和 adb 中文路径问题）。
 
 ---
 
@@ -230,11 +261,13 @@ python android/build_apk.py
 
 ```
 quotacard/
-├── server/            额度中枢（Python 标准库）
-├── collector/         采集器（配置驱动）
+├── server/            额度中枢（Python 标准库）+ systemd + nginx 片段
+├── collector/         采集器（配置驱动）+ 局域网模式
+├── cli/               手机控制命令行
 ├── android/           AppWidget 源码 + 无 Gradle 构建
 ├── assets/            logo 矢量源 + 渲染脚本
-├── docs/              配置说明、自定义供应商教程
+├── packaging/         一键安装脚本（Windows 任务 / Linux systemd）
+├── docs/              配置、自定义供应商、排障、日常维护
 ├── config.example.json
 └── quotacard.schema.json
 ```
