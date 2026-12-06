@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_bg">#F0141820</color>
+    <color name="card_bg">#FF1C2230</color>
+    <color name="txt_primary">#FFEDF1F7</color>
+    <color name="txt_secondary">#FF8A94A6</color>
+    <color name="txt_dim">#FF636C7C</color>
+    <color name="bar">#FF4C8DFF</color>
+    <color name="bar_warn">#FFFFA94D</color>
+    <color name="bar_track">#FF2A3244</color>
+    <color name="err">#FFFF7A7A</color>
+</resources>

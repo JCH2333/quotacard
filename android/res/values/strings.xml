@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QuotaCard</string>
+    <string name="widget_name">QuotaCard · AI 额度</string>
+    <string name="widget_desc">在桌面显示各家 AI 订阅的额度用量与重置时间</string>
+    <string name="config_title">QuotaCard 设置</string>
+</resources>

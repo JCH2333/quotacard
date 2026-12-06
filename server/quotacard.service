@@ -1,0 +1,33 @@
+[Unit]
+Description=QuotaCard Hub (AI quota snapshot relay)
+Documentation=https://github.com/YOU/quotacard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/srv/quotacard
+Environment=QUOTA_PORT=8460
+Environment=QUOTA_BIND=127.0.0.1
+Environment=QUOTA_DATA_DIR=/srv/quotacard/data
+Environment=QUOTA_TOKEN_FILE=/srv/quotacard/token.txt
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -B /srv/quotacard/bin/quota_hub.py
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/quotacard
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

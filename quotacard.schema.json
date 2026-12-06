@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "QuotaCard Config",
+  "type": "object",
+  "required": [
+    "server",
+    "cards"
+  ],
+  "properties": {
+    "server": {
+      "type": "object",
+      "required": [
+        "url",
+        "token"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "额度中枢地址，如 https://example.com/quota"
+        },
+        "token": {
+          "type": "string",
+          "description": "访问令牌"
+        }
+      }
+    },
+    "refreshMinutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60,
+      "default": 5
+    },
+    "cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "theme"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,23}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "codex",
+              "claude-store",
+              "antigravity",
+              "http-json",
+              "manual"
+            ]
+          },
+          "logo": {
+            "type": "string",
+            "description": "内置: gpt/claude/gemini/deepseek/openai，或 assets/logos 下的文件名"
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark",
+              "claude",
+              "aurora",
+              "green",
+              "blue",
+              "purple",
+              "mono"
+            ]
+          },
+          "showFiveHour": {
+            "type": "boolean",
+            "default": true,
+            "description": "false 时只显示每周额度"
+          },
+          "pool": {
+            "type": "string",
+            "description": "antigravity 源选哪个池"
+          },
+          "http": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

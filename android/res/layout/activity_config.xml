@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF0E1116"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="QuotaCard"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="#FFEDF1F7"
+            android:paddingBottom="4dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="配置驱动：改下面的 JSON 就能增删卡片、换配色和图标。完整说明见项目的 docs/CONFIG.md。"
+            android:textSize="12sp"
+            android:textColor="#FF8A94A6"
+            android:paddingBottom="14dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="实时预览"
+            android:textSize="12sp"
+            android:textColor="#FF8A94A6"
+            android:paddingBottom="6dp" />
+
+        <FrameLayout
+            android:id="@+id/previewHost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="配置（JSON）"
+            android:textSize="12sp"
+            android:textColor="#FF8A94A6"
+            android:paddingTop="16dp"
+            android:paddingBottom="6dp" />
+
+        <EditText
+            android:id="@+id/edConfig"
+            android:layout_width="match_parent"
+            android:layout_height="260dp"
+            android:gravity="top|start"
+            android:fontFamily="monospace"
+            android:textSize="11sp"
+            android:textColor="#FFD5DAE3"
+            android:textColorHint="#FF5C6473"
+            android:background="#FF161A21"
+            android:padding="10dp"
+            android:inputType="textMultiLine|textNoSuggestions"
+            android:importantForAutofill="no" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingTop="12dp">
+
+            <Button
+                android:id="@+id/btnApply"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="保存" />
+
+            <Button
+                android:id="@+id/btnTest"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="测试连接" />
+
+            <Button
+                android:id="@+id/btnReset"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="重置" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="14dp"
+            android:textSize="11.5sp"
+            android:textColor="#FF8A94A6"
+            android:fontFamily="monospace" />
+    </LinearLayout>
+</ScrollView>

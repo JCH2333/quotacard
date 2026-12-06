@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  QuotaCard 小组件布局
+  ═══════════════════════════════════════════════════════════
+  卡片本身由 QuotaWidgetProvider 在运行时按 config 动态填充，
+  这里只提供三种卡片尺寸的"模板"（layout/card_row.xml）。
+
+  外层故意不铺不透明底：桌面壁纸可以透出来，形成毛玻璃观感。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="6dp">
+
+    <LinearLayout
+        android:id="@+id/cardHost"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <TextView
+        android:id="@+id/emptyHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingTop="18dp"
+        android:paddingBottom="18dp"
+        android:textSize="11sp"
+        android:textColor="#99FFFFFF"
+        android:visibility="gone"
+        tools:ignore="SpUsage" />
+
+    <TextView
+        android:id="@+id/footNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:paddingTop="2dp"
+        android:paddingEnd="6dp"
+        android:textSize="8.5sp"
+        android:textColor="#59FFFFFF"
+        tools:ignore="SpUsage" />
+</LinearLayout>

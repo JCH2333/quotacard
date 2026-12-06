@@ -1,0 +1,61 @@
+{
+  "$schema": "./quotacard.schema.json",
+  "server": {
+    "url": "https://your-server.example.com/quota",
+    "token": "CHANGE_ME"
+  },
+  "refreshMinutes": 5,
+  "cards": [
+    {
+      "id": "gpt",
+      "title": "GPT",
+      "vendor": "OpenAI",
+      "source": "codex",
+      "logo": "gpt",
+      "theme": "light",
+      "showFiveHour": false
+    },
+    {
+      "id": "claude",
+      "title": "Claude",
+      "vendor": "Anthropic",
+      "source": "claude-store",
+      "logo": "claude",
+      "theme": "claude",
+      "showFiveHour": true
+    },
+    {
+      "id": "gemini",
+      "title": "Gemini",
+      "vendor": "Google",
+      "source": "antigravity",
+      "logo": "gemini",
+      "theme": "aurora",
+      "showFiveHour": true,
+      "pool": "Gemini Models"
+    },
+    {
+      "id": "opendesign",
+      "title": "OpenDesign",
+      "vendor": "Custom",
+      "source": "http-json",
+      "logo": "deepseek",
+      "theme": "green",
+      "showFiveHour": true,
+      "http": {
+        "url": "https://api.example.com/billing/usage",
+        "method": "GET",
+        "headers": {
+          "Cookie": "SESSION=xxx"
+        },
+        "jsonPath": {
+          "windows": "windows",
+          "used": "usedCredits",
+          "limit": "limitCredits",
+          "resetsAt": "resetsAt",
+          "duration": "durationSeconds"
+        }
+      }
+    }
+  ]
+}

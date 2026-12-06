@@ -1,0 +1,27 @@
+# 配置文件里有令牌和 cookie，绝不上传
+config.json
+*.local.json
+
+# 签名密钥
+release.keystore
+*.keystore
+
+# 构建产物
+android/quotacard.apk
+android/quotacard-unsigned.apk
+android/_build/
+assets/out_logos/
+
+# 运行日志
+collector/run.log
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
