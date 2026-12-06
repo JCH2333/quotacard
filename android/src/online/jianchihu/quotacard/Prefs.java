@@ -13,7 +13,7 @@ public final class Prefs {
 
     private Prefs() {}
 
-    private static SharedPreferences sp(Context c) {
+    static SharedPreferences sp(Context c) {
         return c.getApplicationContext().getSharedPreferences(NAME, Context.MODE_PRIVATE);
     }
 
@@ -54,6 +54,19 @@ public final class Prefs {
 
     public static String error(Context c) {
         return sp(c).getString(K_ERROR, null);
+    }
+
+    /** 刷新间隔（毫秒），来自配置的 refreshMinutes。 */
+    static long intervalMs(Context c) {
+        try {
+            org.json.JSONObject cfg = new org.json.JSONObject(config(c));
+            int m = cfg.optInt("refreshMinutes", 5);
+            if (m < 1) m = 1;
+            if (m > 60) m = 60;
+            return m * 60 * 1000L;
+        } catch (Exception e) {
+            return 5 * 60 * 1000L;
+        }
     }
 
     /** 首次启动的占位配置：一张示例卡，用户改完即用。 */

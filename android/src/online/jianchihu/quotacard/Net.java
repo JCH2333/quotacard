@@ -64,6 +64,17 @@ public final class Net {
             });
             return;
         }
+        // 连续失败时退避，避免一直撞同一个错把电耗光
+        if (!Backoff.ready(app)) {
+            Log.i(TAG, "退避中，还有 " + (Backoff.remaining(app) / 1000) + "s");
+            UI.post(new Runnable() {
+                @Override public void run() {
+                    cb.onResult(Prefs.snapshot(app), Prefs.error(app));
+                }
+            });
+            return;
+        }
+
         POOL.execute(new Runnable() {
             @Override public void run() {
                 String json = null, err = null;
@@ -99,8 +110,15 @@ public final class Net {
                     if (c != null) try { c.disconnect(); } catch (Exception ignored) {}
                 }
                 final String fj = json, fe = err;
-                if (fj != null) Prefs.putSnapshot(app, fj, System.currentTimeMillis());
-                else Prefs.putError(app, fe == null ? "未知错误" : fe);
+                if (fj != null) {
+                    Prefs.putSnapshot(app, fj, System.currentTimeMillis());
+                    Backoff.onSuccess(app);
+                } else {
+                    String e = fe == null ? "未知错误" : fe;
+                    Prefs.putError(app, e);
+                    long wait = Backoff.onFail(app);
+                    Log.i(TAG, "失败第 " + Backoff.fails(app) + " 次，" + (wait / 1000) + "s 后重试");
+                }
                 UI.post(new Runnable() {
                     @Override public void run() { cb.onResult(fj, fe); }
                 });

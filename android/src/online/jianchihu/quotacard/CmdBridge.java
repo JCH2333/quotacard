@@ -59,6 +59,7 @@ public class CmdBridge extends BroadcastReceiver {
                 }
                 Prefs.saveConfig(app, cfg);
                 Prefs.clearError(app);
+                Backoff.onSuccess(app);
                 Log.i(TAG, "SET_CONFIG ok, " + cfg.length() + " bytes");
                 QuotaWidgetProvider.refresh(app);
                 break;
@@ -183,6 +184,7 @@ public class CmdBridge extends BroadcastReceiver {
             new org.json.JSONObject(txt);
             Prefs.saveConfig(ctx, txt);
             Prefs.clearError(ctx);
+            Backoff.onSuccess(ctx);   // 换配置了，退避该清零
             return null;
         } catch (Exception e) {
             return e.getClass().getSimpleName() + ": " + e.getMessage();
