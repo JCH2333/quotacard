@@ -82,27 +82,48 @@ final class Diagnose {
                     "在 cards 数组里至少加一项"));
         }
 
-        // ── 2. 连通性 ────────────────────────────────
+        // ── 2. 拉取本身 ──────────────────────────────
+        int interval = Math.max(1, cfg.optInt("refreshMinutes", 5));
         if (err != null && !err.isEmpty()) {
             out.add(classifyNetError(err));
-        } else if (fetchAt > 0) {
-            long ageMin = (now - fetchAt) / 60000L;
-            int interval = Math.max(1, cfg.optInt("refreshMinutes", 5));
-            if (ageMin > interval * 3L) {
-                out.add(new Item(1, "数据有 " + ageMin + " 分钟没更新了",
-                        "刷新间隔设的是 " + interval + " 分钟",
-                        "点「立即刷新」；一直不动就检查电脑端采集是否在跑"));
-            } else {
-                String ago;
-                if (ageMin < 1) ago = "刚刚";
-                else if (ageMin < 60) ago = ageMin + " 分钟前";
-                else if (ageMin < 1440) ago = (ageMin / 60) + " 小时前";
-                else ago = (ageMin / 1440) + " 天前";
-                out.add(new Item(0, "连接正常 · 数据" + ago + "更新", "", ""));
-            }
-        } else {
-            out.add(new Item(1, "还没成功拉到过数据", "",
+        } else if (fetchAt <= 0) {
+            out.add(new Item(2, "还没成功拉到过数据", "",
                     "点「测试连接」看看具体报什么错"));
+        }
+
+        // ── 3. 采集链路（关键：区分"拉取失败"和"服务端数据本身就是旧的"）──
+        //
+        // 手机每 5 分钟拉一次都可能成功，但如果电脑端采集停了，
+        // 服务端那份快照就会一直不动，卡片上的数字看起来"没变化"。
+        // 这种情况拉取日志全是 200，光看手机是发现不了的。
+        if (snapJson != null) {
+            try {
+                JSONObject snap = new JSONObject(snapJson);
+                long nowSec = now / 1000L;
+                long staleSec = snap.optLong("age_seconds", -1);
+                long receivedAt = snap.optLong("received_at", 0);
+
+                if (staleSec >= 0) {
+                    long staleMin = staleSec / 60L;
+                    long warnMin = Math.max(15, interval * 3L);
+
+                    if (staleMin > 12 * 60L) {
+                        out.add(new Item(2,
+                                "电脑端已经 " + (staleMin / 1440 > 0
+                                        ? (staleMin / 1440) + " 天" : (staleMin / 60) + " 小时")
+                                        + " 没上报了",
+                                "服务器上那份数据停在 " + stamp(receivedAt),
+                                "检查电脑上 QuotaCard 的计划任务是否还在跑"));
+                    } else if (staleMin > warnMin) {
+                        out.add(new Item(1,
+                                "电脑端采集可能停了（数据 " + staleMin + " 分钟没变）",
+                                "服务器上的快照停在 " + stamp(receivedAt)
+                                        + "，刷新间隔是 " + interval + " 分钟",
+                                "去电脑上看一眼计划任务 QuotaCard 是否启用"));
+                    }
+                }
+            } catch (Exception ignored) {
+            }
         }
 
         // ── 3. 各家数据 ──────────────────────────────
@@ -143,11 +164,26 @@ final class Diagnose {
             }
         }
 
-        // ── 4. 全都正常就报一句 ──────────────────────
+        // ── 5. 一切都好时给一条汇总 ──────────────────
         boolean anyBad = false;
         for (Item i : out) if (i.level >= 2) anyBad = true;
         if (!anyBad && out.isEmpty()) {
-            out.add(new Item(0, "一切正常", "", ""));
+            String detail = "";
+            if (fetchAt > 0) {
+                long appMin = (now - fetchAt) / 60000L;
+                detail = "手机 " + (appMin < 1 ? "刚刚" : appMin + " 分钟前") + "拉取";
+                if (snapJson != null) {
+                    try {
+                        long sv = new JSONObject(snapJson).optLong("age_seconds", -1);
+                        if (sv >= 0) {
+                            detail += " · 电脑端 " + (sv / 60 < 1 ? "刚刚" : (sv / 60) + " 分钟前")
+                                    + "上报";
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+            out.add(new Item(0, "一切正常", detail, ""));
         }
 
         // 按严重程度排：要处理的排前面
@@ -227,6 +263,13 @@ final class Diagnose {
             return new Item(1, "服务器出错了", err, "看服务端日志 systemctl status quotacard");
         }
         return new Item(2, "拉取失败", err, "点「测试连接」看详细信息");
+    }
+
+    /** epoch 秒 → "12-07 19:20" */
+    private static String stamp(long epochSec) {
+        if (epochSec <= 0) return "未知时间";
+        return new java.text.SimpleDateFormat("MM-dd HH:mm",
+                java.util.Locale.getDefault()).format(new java.util.Date(epochSec * 1000L));
     }
 
     /** 判断是不是局域网地址（http 在这些上不算问题）。 */
