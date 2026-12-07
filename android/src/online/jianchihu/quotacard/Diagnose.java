@@ -115,7 +115,25 @@ final class Diagnose {
                         JSONObject p = provs.optJSONObject(i);
                         if (p == null) continue;
                         String id = p.optString("id", "?");
-                        if (p.optBoolean("ok", true)) continue;
+                        if (p.optBoolean("ok", true)) {
+                            // 有窗口用尽时给个提示，但不算故障
+                            JSONArray ws2 = p.optJSONArray("windows");
+                            if (ws2 != null) {
+                                for (int k = 0; k < ws2.length(); k++) {
+                                    JSONObject w2 = ws2.optJSONObject(k);
+                                    if (w2 != null && w2.optBoolean("exhausted", false)) {
+                                        out.add(new Item(1,
+                                                displayName(id) + "：额度已用尽",
+                                                w2.optString("label", "") + " 剩余额度为 0",
+                                                "等 "
+                                                + w2.optString("reset_at_iso", "重置时间")
+                                                + " 恢复"));
+                                        break;
+                                    }
+                                }
+                            }
+                            continue;
+                        }
 
                         Item it = providerError(id, p.optString("error", ""));
                         if (it != null) out.add(it);

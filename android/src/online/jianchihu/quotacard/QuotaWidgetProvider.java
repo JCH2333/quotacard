@@ -301,12 +301,15 @@ public class QuotaWidgetProvider extends AppWidgetProvider {
         try {
             if (!w.isNull("used_percent")) pct = w.optDouble("used_percent", -1);
         } catch (Exception ignored) {}
+        boolean exhausted = w.optBoolean("exhausted", false)
+                || (pct >= 99.5 && w.optLong("resets_at", 0L) > 0);
+
         if (pct < 0) {
             rv.setTextViewText(pctId, "—");
             rv.setProgressBar(barId, 100, 0, false);
         } else {
             int p = (int) Math.round(Math.max(0, Math.min(100, pct)));
-            rv.setTextViewText(pctId, p + "%");
+            rv.setTextViewText(pctId, exhausted ? "用尽" : p + "%");
             rv.setProgressBar(barId, 100, p, false);
         }
 
@@ -319,8 +322,14 @@ public class QuotaWidgetProvider extends AppWidgetProvider {
         }
         long remainMs = resetSec * 1000L - (now - drift);
         String clock = clockText(resetSec);
-        rv.setTextViewText(resetId, remainMs <= 0 ? clock + " 已重置"
-                : clock + " · " + leftText(remainMs));
+        if (remainMs <= 0) {
+            rv.setTextViewText(resetId, clock + " 已重置");
+        } else if (exhausted) {
+            // 用尽时把「多久后恢复」说清楚，比单纯倒计时有用
+            rv.setTextViewText(resetId, clock + " 恢复 · " + leftText(remainMs));
+        } else {
+            rv.setTextViewText(resetId, clock + " · " + leftText(remainMs));
+        }
     }
 
     /** 窗口名 → 人话。 */

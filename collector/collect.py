@@ -96,8 +96,56 @@ def pick_win(seconds):
 # ══════════════════════════════════════════════════════════
 #  数据源
 # ══════════════════════════════════════════════════════════
+def _codex_tail(f, max_bytes=262144):
+    """从文件尾部倒着找最后一条含 rate_limits 的记录。"""
+    with open(f, "rb") as fh:
+        fh.seek(0, 2)
+        pos = fh.tell()
+        data = b""
+        while pos > 0 and len(data) < max_bytes:
+            step = min(65536, pos)
+            pos -= step
+            fh.seek(pos)
+            data = fh.read(step) + data
+            for ln in reversed(data.split(b"\n")):
+                if b"rate_limits" in ln and b"token_count" in ln:
+                    try:
+                        return json.loads(ln.decode("utf-8", "replace"))
+                    except ValueError:
+                        continue
+    return None
+
+
+def _codex_last_known(files, limit=10):
+    """
+    回溯最近若干个会话，找最后一次 primary/secondary 非空的记录。
+
+    Codex 的额度用光后会把 primary 直接置 null —— 那时窗口信息就丢了，
+    但 resets_at 和 window_minutes 在历史记录里还在。用它们判断"是不是
+    还在同一个周期里"，就能把 null 正确解读成"已用尽 100%"。
+    """
+    for f in files[:limit]:
+        try:
+            obj = _codex_tail(f)
+        except OSError:
+            continue
+        if not obj:
+            continue
+        rl = obj.get("payload", {}).get("rate_limits") or {}
+        if rl.get("primary") or rl.get("secondary"):
+            return rl, int(os.path.getmtime(f))
+    return None, 0
+
+
 def src_codex(card):
-    """OpenAI Codex CLI：会话文件尾部的 rate_limits。"""
+    """
+    OpenAI Codex CLI：会话文件尾部的 rate_limits。
+
+    重要：primary/secondary 为 null 时**不是没数据，而是额度用光了**。
+    Codex 在额度耗尽后不再下发窗口，只留 plan_type。
+    所以这里回溯历史找最后的 resets_at / window_minutes，
+    若当前时间还在那个周期内，就把 null 解释成已用尽（100%）。
+    """
     out = {"ok": False, "windows": []}
     base = os.path.join(H, ".codex", "sessions")
     files = sorted(glob.glob(os.path.join(base, "**", "rollout-*.jsonl"), recursive=True),
@@ -105,32 +153,23 @@ def src_codex(card):
     if not files:
         out["error"] = "没有 Codex 会话记录"
         return out
-    hit = None
+
     f = files[0]
-    with open(f, "rb") as fh:
-        fh.seek(0, 2)
-        pos = fh.tell()
-        data = b""
-        while pos > 0 and len(data) < 262144:
-            step = min(65536, pos)
-            pos -= step
-            fh.seek(pos)
-            data = fh.read(step) + data
-            for ln in reversed(data.split(b"\n")):
-                if b"rate_limits" in ln and b"token_count" in ln:
-                    hit = ln
-                    break
-            if hit:
-                break
-    if not hit:
+    obj = _codex_tail(f)
+    if obj is None:
         out["error"] = "会话里没有 rate_limits"
         return out
-    rl = json.loads(hit.decode("utf-8", "replace"))["payload"]["rate_limits"]
+
+    rl = obj.get("payload", {}).get("rate_limits") or {}
     out["plan"] = rl.get("plan_type") or ""
+
+    live = []
     for key in ("primary", "secondary"):
         w = rl.get(key)
-        if not isinstance(w, dict):
-            continue
+        if isinstance(w, dict):
+            live.append((key, w))
+
+    for key, w in live:
         wm = num(w.get("window_minutes"), 0)
         k, label = pick_win(wm * 60 if wm else None)
         out["windows"].append({
@@ -140,8 +179,61 @@ def src_codex(card):
             "window_seconds": int(wm * 60) if wm else None,
             "resets_at": num(w.get("resets_at")),
         })
-    out["captured_at"] = int(os.path.getmtime(f))
-    out["ok"] = bool(out["windows"])
+
+    if out["windows"]:
+        out["captured_at"] = int(os.path.getmtime(f))
+        out["ok"] = True
+        return out
+
+    # ── 窗口全为 null：判断是"用尽"还是"从没记录" ──
+    hist, hist_at = _codex_last_known(files)
+    now = time.time()
+
+    if hist:
+        built = False
+        for key in ("primary", "secondary"):
+            w = hist.get(key)
+            if not isinstance(w, dict):
+                continue
+            wm = num(w.get("window_minutes"), 0)
+            resets = num(w.get("resets_at"))
+            k, label = pick_win(wm * 60 if wm else None)
+
+            # 还在同一个窗口期内 → 额度确实用光了
+            if resets and now < resets:
+                out["windows"].append({
+                    "key": k or key,
+                    "label": label or "窗口",
+                    "used_percent": 100.0,
+                    "window_seconds": int(wm * 60) if wm else None,
+                    "resets_at": int(resets),
+                    "exhausted": True,
+                })
+                built = True
+            # 已过重置点但 Codex 还没刷新记录 → 显示 0%，等它下次上报
+            elif resets:
+                out["windows"].append({
+                    "key": k or key,
+                    "label": label or "窗口",
+                    "used_percent": 0.0,
+                    "window_seconds": int(wm * 60) if wm else None,
+                    "resets_at": int(resets),
+                    "stale_reset": True,
+                })
+                built = True
+
+        if built:
+            out["ok"] = True
+            out["captured_at"] = hist_at or int(os.path.getmtime(f))
+            out["note"] = "额度已用尽，等重置"
+            return out
+
+    # 历史里也没有可用的窗口信息
+    age_h = (now - os.path.getmtime(f)) / 3600
+    if age_h > 24:
+        out["error"] = "Codex 已经 %.0f 天没记录额度了，用一次 Codex 试试" % (age_h / 24)
+    else:
+        out["error"] = "Codex 没返回额度窗口，也没找到历史记录"
     return out
 
 
